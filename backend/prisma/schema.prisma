@@ -17,7 +17,7 @@ enum userRole {
   CASHIER
 }
 
-enum statusCustomer {
+enum orderType {
   DINE_IN
   TAKE_AWAY
 }
@@ -25,6 +25,17 @@ enum statusCustomer {
 enum statusOrder {
   PENDING
   COMPLETED
+  CANCELED
+}
+
+enum tableStatus {
+  AVAILABLE
+  OCCUPIED
+}
+
+enum payStatus {
+  PAID
+  UNPAID
 }
 
 
@@ -34,51 +45,61 @@ model Users {
   username String @unique
   password String
   role userRole
-}
-
-model Table {
-  id Int @id @default(autoincrement())
-  name String
-  capacity Int
+  create DateTime @default(now())
+  updatedAt DateTime @updatedAt
   newOrder NewOrder[]
 }
-
-model NewOrder {
+model Table {
   id Int @id @default(autoincrement())
-  tableId Int
-  customer statusCustomer @default(DINE_IN)
-  notes String?
-  addMenu addMenuItems[]
-  total Int
-  author Table @relation(fields: [tableId], references: [id])
-  status statusOrder
-  payment Payment[]
+  name String @unique
+  capacity Int
+  newOrder NewOrder[]
+  status tableStatus @default(AVAILABLE)
+  create DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
-
-model addMenuItems {
-  id Int @id @default(autoincrement())
-  orderId Int
-  menuId Int
-  quantity Int @default(1)
-  subtotal Int
-  idNewOrder Int
-  order NewOrder @relation(fields: [orderId], references: [id])
-  menu Menus @relation(fields: [menuId], references: [id])
-}
-
 model Menus {
   id Int @id @default(autoincrement())
   name String
+  image String
   price Int
   availability Boolean @default(true)
   addMenu addMenuItems[]
+  create DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
-
+model NewOrder {
+  id Int @id @default(autoincrement())
+  tableId Int?
+  userId Int
+  customer String
+  orderType orderType @default(DINE_IN)
+  notes String?
+  addMenu addMenuItems[]
+  subtotal Int @default(0)
+  total Int @default(0)
+  create DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  table Table? @relation(fields: [tableId], references: [id])
+  user Users @relation(fields: [userId], references: [id])
+  status statusOrder @default(PENDING)
+  payment Payment?
+}
+model addMenuItems {
+  id Int @id @default(autoincrement())
+  menuId Int
+  quantity Int @default(1)
+  subtotal Int
+  newOrderId Int
+  order NewOrder @relation(fields: [newOrderId], references: [id])
+  menu Menus @relation(fields: [menuId], references: [id])
+}
 model Payment {
   id Int @id @default(autoincrement())
   amount Int
-  payMethod String
-  change Int
+  payStatus payStatus
+  dateAt DateTime @default(now())
+  change Int @default(0)
   newOrderId Int @unique
   newOrder NewOrder @relation(fields: [newOrderId], references: [id])
 }
