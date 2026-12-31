@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ENUM
+enum userRole {
+  ADMIN
+  CASHIER
+}
+
+enum statusCustomer {
+  DINE_IN
+  TAKE_AWAY
+}
+
+enum statusOrder {
+  PENDING
+  COMPLETED
+}
+
+
+// MODEL
+model Users {
+  id Int @id @default(autoincrement())
+  username String @unique
+  password String
+  role userRole
+}
+
+model Table {
+  id Int @id @default(autoincrement())
+  name String
+  capacity Int
+  newOrder NewOrder[]
+}
+
+model NewOrder {
+  id Int @id @default(autoincrement())
+  tableId Int
+  customer statusCustomer @default(DINE_IN)
+  notes String?
+  addMenu addMenuItems[]
+  total Int
+  author Table @relation(fields: [tableId], references: [id])
+  status statusOrder
+  payment Payment[]
+}
+
+model addMenuItems {
+  id Int @id @default(autoincrement())
+  orderId Int
+  menuId Int
+  quantity Int @default(1)
+  subtotal Int
+  idNewOrder Int
+  order NewOrder @relation(fields: [orderId], references: [id])
+  menu Menus @relation(fields: [menuId], references: [id])
+}
+
+model Menus {
+  id Int @id @default(autoincrement())
+  name String
+  price Int
+  availability Boolean @default(true)
+  addMenu addMenuItems[]
+}
+
+model Payment {
+  id Int @id @default(autoincrement())
+  amount Int
+  payMethod String
+  change Int
+  newOrderId Int @unique
+  newOrder NewOrder @relation(fields: [newOrderId], references: [id])
+}
