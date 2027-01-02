@@ -15,24 +15,41 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
-  const username = 'admin';
-  const password = 'admin123';
-
-  const hashedPassword = await bcrypt.hash(password, 10);
+  // Membuat ADMIN
+  const adminPassword = 'admin123';
+  const hashedAdminPassword = await bcrypt.hash(adminPassword, 10);
 
   const admin = await prisma.users.upsert({
     where: {
-      username,
+      username: 'admin',
     },
     update: {},
     create: {
-      username,
-      password: hashedPassword,
+      username: 'admin',
+      password: hashedAdminPassword,
       role: 'ADMIN',
     },
   });
 
   console.log('Admin berhasil dibuat:', admin.username);
+
+  // Membuat CASHIER
+  const cashierPassword = 'kasir123';
+  const hashedCashierPassword = await bcrypt.hash(cashierPassword, 10);
+
+  const cashier = await prisma.users.upsert({
+    where: {
+      username: 'kasir1',
+    },
+    update: {},
+    create: {
+      username: 'kasir1',
+      password: hashedCashierPassword,
+      role: 'CASHIER',
+    },
+  });
+
+  console.log('Cashier berhasil dibuat:', cashier.username);
 }
 
 main()
